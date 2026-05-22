@@ -1,0 +1,59 @@
+bank_rec_rules:
+  match_tiers:
+    - tier: 1
+      name: Exact match
+      description: Same amount, same date, same reference number
+      priority: highest
+      fields:
+        - amount_in_company_code_currency == bank_amount
+        - posting_date == bank_date
+        - reference == bank_reference_normalized
+      confidence: high
+
+    - tier: 2
+      name: Amount and near-date match with similar text
+      description: Same amount, date within 3 calendar days, similar description text
+      priority: high
+      fields:
+        - amount_in_company_code_currency == bank_amount
+        - abs(posting_date - bank_date) <= 3 days
+        - text_similarity(gl_text, bank_description) >= 0.6
+      confidence: medium
+      notes: >
+        Date tolerance of 3 days covers bank processing lags (e.g., ACH settlement).
+        Text similarity threshold of 0.6 is approximate; manual review recommended.
+
+    - tier: 3
+      name: Batch deposit matching (many-to-one)
+      description: Sum of multiple G/L items equals one bank deposit within 3 days
+      priority: medium
+      fields:
+        - sum(gl_debits) == bank_deposit_amount
+        - date within 3 days
+      confidence: medium
+      notes: >
+        Common for lockbox deposits where multiple customer remittances
+        are batched into a single bank deposit.
+
+    - tier: 4
+      name: Check number matching
+      description: Check number in G/L assignment field matches bank check number in description
+      priority: medium
+      fields:
+        - check_number extracted from gl_assignment == check_number extracted from bank_description
+      confidence: high_if_amount_also_matches
+
+    - tier: 5
+      name: Unmatched — manual review
+      description: No match found after tiers 1-4
+      priority: lowest
+      action: Add to unmatched_bank_items or unmatched_gl_items for human review
+
+  outstanding_items:
+    deposits_in_transit:
+      description: Bank credits not yet in G/L (timing difference — bank recorded, SAP not yet posted)
+      treatment: Add to G/L balance in reconciliation to explain difference
+
+    outstanding_checks:
+      description: G/L debits (payments) not yet cleared at bank (check issued but not yet presented)
+      treatment: Subtract from bank balance in reconciliation to explain difference

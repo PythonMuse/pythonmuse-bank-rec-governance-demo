@@ -1,0 +1,15 @@
+account_number,account_name,account_type,normal_balance,parent_account,notes
+100000,Cash and Cash Equivalents,Asset,Debit,,Parent account
+100100,Operating Cash,Asset,Debit,100000,Main operating checking account - Acme National Bank XXXX-5678
+100200,Petty Cash,Asset,Debit,100000,Petty cash fund
+100300,Restricted Cash,Asset,Debit,100000,Legally restricted deposits
+200000,Accounts Payable,Liability,Credit,,Parent account
+200100,Trade Accounts Payable,Liability,Credit,200000,
+300000,Revenue,Revenue,Credit,,Parent account
+300100,Service Revenue,Revenue,Credit,300000,
+400000,Operating Expenses,Expense,Debit,,Parent account
+400100,Rent Expense,Expense,Debit,400000,
+400200,Bank Fees Expense,Expense,Debit,400000,Bank service charges and wire fees
+400300,Interest Expense,Expense,Debit,400000,
+500000,Other Income,Revenue,Credit,,Parent account
+500100,Interest Income,Revenue,Credit,500000,Bank interest earned on operating accounts

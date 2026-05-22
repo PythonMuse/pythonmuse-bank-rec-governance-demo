@@ -1,0 +1,67 @@
+cash_tax_mapping_model:
+  version: 2026.01-demo
+  purpose: Identify tax-sensitive cash transactions from bank and G/L activity
+
+  rules:
+    - rule_id: bank_interest_income
+      description: Identify bank interest income credited to cash account
+      match_conditions:
+        text_contains_any:
+          - interest
+          - int income
+          - bank interest
+          - interest earned
+        amount_sign: positive
+      tax_treatment:
+        category: taxable_interest_income_review
+        likely_taxable: true
+        source_guidance: irs_interest_income
+        notes: >
+          Bank interest is generally taxable in the year credited.
+          Reportable on Form 1099-INT if $10 or more for the year.
+      output_flag: TAX_REVIEW_INTEREST_INCOME
+
+    - rule_id: bank_service_charges
+      description: Identify bank fees and service charges potentially deductible as ordinary business expenses
+      match_conditions:
+        text_contains_any:
+          - bank fee
+          - service charge
+          - bank service
+          - wire fee
+          - monthly maintenance fee
+          - account maintenance
+        amount_sign: negative
+      tax_treatment:
+        category: ordinary_necessary_expense_review
+        likely_deductible: review_required
+        source_guidance: irs_business_expense_general
+        notes: >
+          Bank service charges are generally deductible as ordinary and necessary
+          business expenses. Cash-basis taxpayers deduct in year paid.
+          Accrual-basis taxpayers deduct in year incurred. Confirm method.
+      output_flag: TAX_REVIEW_BANK_FEES
+
+    - rule_id: large_cash_receipts
+      description: Identify large positive cash receipts that may require Form 8300 review
+      match_conditions:
+        amount_greater_than: 10000
+        amount_sign: positive
+        text_contains_any:
+          - cash
+          - deposit
+          - customer payment
+          - customer deposit
+          - wire transfer
+          - wire in
+      tax_treatment:
+        category: large_cash_receipt_review
+        source_guidance: irs_form_8300
+        notes: >
+          Form 8300 applies when a person receives more than $10,000 in
+          cash in a trade or business. "Cash" under IRC 6050I includes
+          coin/currency and certain monetary instruments — NOT personal
+          checks or standard ACH/wire transfers. A bank deposit alone
+          is not sufficient to determine Form 8300 applies.
+          This flag requires human review and judgment.
+      output_flag: TAX_REVIEW_FORM_8300_POSSIBLE

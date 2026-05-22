@@ -1,0 +1,54 @@
+regulation_sources:
+  - source_id: irs_business_expense_general
+    agency: IRS
+    topic: Ordinary and necessary business expenses
+    url: https://www.irs.gov/publications/p334
+    publication: Publication 334 (Tax Guide for Small Business)
+    review_frequency: quarterly
+    used_for:
+      - bank_service_charge_deductibility_review
+      - cash_disbursement_tax_classification
+    cache_file: guidance_cache/irs_business_expense_rules.md
+    status: active
+    last_reviewed: 2026-01-01
+    notes: >
+      IRS states deductible business expenses must be both ordinary (common
+      and accepted in your trade or business) and necessary (helpful and
+      appropriate). Bank service charges are generally deductible as ordinary
+      business expenses for cash-basis taxpayers.
+
+  - source_id: irs_interest_income
+    agency: IRS
+    topic: Interest income — taxability of bank interest
+    url: https://www.irs.gov/taxtopics/tc403
+    publication: Tax Topic 403
+    review_frequency: quarterly
+    used_for:
+      - bank_interest_income_tax_flag
+    cache_file: guidance_cache/irs_interest_income_rules.md
+    status: active
+    last_reviewed: 2026-01-01
+    notes: >
+      IRS Topic 403 states most interest received or credited to an account
+      and withdrawable without penalty is taxable income in the year it
+      becomes available. Bank interest is reportable on Form 1099-INT if
+      $10 or more in the year.
+
+  - source_id: irs_form_8300
+    agency: IRS
+    topic: Cash payments over $10,000 received in trade or business
+    url: https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000
+    publication: Form 8300 and Instructions
+    review_frequency: quarterly
+    used_for:
+      - large_cash_receipt_review
+    cache_file: guidance_cache/irs_form_8300_rules.md
+    status: active
+    last_reviewed: 2026-01-01
+    notes: >
+      Form 8300 applies when a person receives more than $10,000 in cash
+      in a single transaction or related transactions in the course of
+      a trade or business. Note: "cash" under IRC Section 6050I has a
+      specific definition that does not include personal checks or
+      standard ACH/wire transfers. Bank deposits alone do not automatically
+      trigger Form 8300. This workflow flags for review only.

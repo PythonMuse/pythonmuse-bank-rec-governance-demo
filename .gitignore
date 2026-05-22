@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Outputs — keep structure, exclude generated files
+outputs/excel/*.xlsx
+outputs/logs/*.json
+outputs/evidence/*.md
+
+# Processed data — exclude generated files, keep .gitkeep
+data/processed/*.csv
+data/processed/*.md
+
+# Planning files
+plan.md
+
+# Keep .gitkeep files
+!**/.gitkeep

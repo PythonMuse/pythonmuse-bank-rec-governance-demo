@@ -1,0 +1,52 @@
+reports:
+  sap_cash_gl_export:
+    system: SAP S/4HANA
+    report_name: Display Line Items in General Ledger
+    transaction_code: FAGLL03 (SAP GUI) / Fiori app
+    recommended_export_format: CSV
+    alternate_export_formats:
+      - XLSX
+      - XLS
+    purpose: Cash account detail for bank reconciliation and period-end close
+    cleaning_skill: sap-cash-gl-cleaning
+    notes: >
+      CSV is preferred for Python-based workflows. XLSX exports often include
+      merged headers, subtotals, formatted numbers, and user-specific variants
+      that require additional handling. SAP Fiori's Display Line Items app
+      supports direct CSV download. SAP GUI users: List → Export → Spreadsheet,
+      then select CSV/Text format.
+    required_fields:
+      - Company Code
+      - G/L Account
+      - G/L Account Name
+      - Journal Entry
+      - Journal Entry Item
+      - Posting Date
+      - Document Date
+      - Value Date
+      - Journal Entry Type
+      - Assignment
+      - Reference
+      - Text
+      - Debit Amount
+      - Credit Amount
+      - Amount in Company Code Currency
+      - Currency
+      - Clearing Document
+      - Created By
+
+  bank_statement_pdf:
+    source: Bank-provided monthly statement
+    recommended_format: PDF
+    notes: >
+      Most banks provide statements as PDF only. This repo converts the PDF
+      to structured markdown using the pdf-to-markdown SKILL, then parses
+      the markdown into a transaction CSV for reconciliation.
+    required_fields:
+      - Statement Period
+      - Beginning Balance
+      - Ending Balance
+      - Transaction Date
+      - Description
+      - Amount
+      - Running Balance (if available)

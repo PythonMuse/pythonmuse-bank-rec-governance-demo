@@ -1,0 +1,66 @@
+control_points:
+  - control_id: CP-01
+    name: Source File Completeness
+    description: Confirm both source files exist before workflow begins
+    control_type: preventive
+    when: Before any processing
+    check: Both files in metadata/source_files.yaml are present in data/raw/
+    failure_action: Stop workflow; alert preparer to obtain missing source file
+
+  - control_id: CP-02
+    name: Raw File Integrity
+    description: Raw source files must not be modified by any workflow step
+    control_type: preventive
+    when: Throughout workflow
+    check: data/raw/ is read-only; no script writes to this directory
+    failure_action: Reject any output that modified a raw file
+
+  - control_id: CP-03
+    name: Bank Statement Balance Tie-Out
+    description: Beginning balance + net transactions must equal ending balance per bank statement
+    control_type: detective
+    when: After PDF-to-markdown conversion and transaction parsing
+    check: sum(transactions) == ending_balance - beginning_balance
+    tolerance: 0.00
+    failure_action: Flag for manual review; do not proceed to reconciliation
+
+  - control_id: CP-04
+    name: SAP G/L Debit/Credit Tie-Out
+    description: Sum of debit amounts minus sum of credit amounts must equal net amount column
+    control_type: detective
+    when: After SAP CSV cleaning
+    check: sum(debit_amount) - sum(credit_amount) == sum(amount_in_company_code_currency)
+    tolerance: 0.01
+    failure_action: Flag for manual review; do not proceed to reconciliation
+
+  - control_id: CP-05
+    name: Reconciliation Completeness
+    description: All bank transactions must be assigned to matched, unmatched, or in-review buckets
+    control_type: detective
+    when: After bank reconciliation
+    check: matched_count + unmatched_bank_count + unmatched_gl_count == total_transactions
+    failure_action: Stop; identify which transactions were not categorized
+
+  - control_id: CP-06
+    name: Tax Flag Source Citation
+    description: Every tax review flag must reference a regulation_source_id from regulation_sources.yaml
+    control_type: detective
+    when: After regulation-aware tax analysis
+    check: All flags have a non-empty source_guidance field matching a known source_id
+    failure_action: Remove flag or mark as unsupported pending human review
+
+  - control_id: CP-07
+    name: AI Output Validation Before Reliance
+    description: Validation script must pass all checks before Excel workpaper is produced
+    control_type: preventive
+    when: Before Excel export
+    check: validate_outputs.py reports all checks as PASS
+    failure_action: Stop export; log failures to outputs/evidence/validation_report.md
+
+  - control_id: CP-08
+    name: Excel Formula Completeness
+    description: No total cell in the workpaper may contain a hardcoded number
+    control_type: preventive
+    when: During Excel export
+    check: All summary totals use Excel SUM/SUMIF formulas
+    failure_action: Fix formula before finalizing workpaper

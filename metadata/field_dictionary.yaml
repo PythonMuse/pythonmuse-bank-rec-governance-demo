@@ -1,0 +1,101 @@
+field_dictionary:
+  bank_statement:
+    - field: transaction_date
+      description: Date the transaction posted to the bank account
+      format: YYYY-MM-DD (after cleaning; source may be MM/DD or MM.DD.YYYY)
+      required: true
+
+    - field: description
+      description: Bank-provided transaction description
+      required: true
+
+    - field: amount
+      description: Transaction amount; positive = credit to account (deposit); negative = debit (payment)
+      format: Numeric (float); parentheses and trailing minus converted to negative
+      required: true
+
+    - field: running_balance
+      description: Account balance after the transaction posts
+      format: Numeric (float)
+      required: false
+
+  sap_cash_gl:
+    - field: company_code
+      description: SAP company code identifier
+      example: "1000"
+      required: true
+
+    - field: gl_account
+      description: SAP G/L account number
+      example: "100100"
+      required: true
+
+    - field: journal_entry
+      description: SAP journal entry document number; preserve as text (leading zeros matter)
+      example: "1900001201"
+      required: true
+
+    - field: journal_entry_item
+      description: Line item number within a journal entry
+      example: "001"
+      required: true
+
+    - field: posting_date
+      description: Date the journal entry posted in SAP
+      format: YYYY-MM-DD (after cleaning; source is MM.DD.YYYY)
+      required: true
+
+    - field: document_date
+      description: Date on the source document (invoice, receipt, etc.)
+      format: YYYY-MM-DD (after cleaning)
+      required: false
+
+    - field: value_date
+      description: Value date for cash management purposes
+      format: YYYY-MM-DD (after cleaning)
+      required: false
+
+    - field: journal_entry_type
+      description: SAP document type code
+      examples: SA (G/L posting), KZ (vendor payment), DZ (customer payment), KR (vendor invoice)
+      required: true
+
+    - field: assignment
+      description: SAP assignment field; often used for bank reference or check number
+      required: false
+
+    - field: reference
+      description: External document reference number
+      required: false
+
+    - field: text
+      description: Free-text description of the line item
+      required: false
+
+    - field: debit_amount
+      description: Debit amount (increases cash balance for asset accounts)
+      format: Numeric (float); blank if credit entry
+      required: false
+
+    - field: credit_amount
+      description: Credit amount (decreases cash balance for asset accounts)
+      format: Numeric (float); blank if debit entry; SAP may export as (8,500.00) or 35.00-
+      required: false
+
+    - field: amount_in_company_code_currency
+      description: Net signed amount in company code currency; positive = debit, negative = credit
+      format: Numeric (float) after cleaning
+      required: true
+
+    - field: currency
+      description: Company code currency ISO code
+      example: USD
+      required: true
+
+    - field: clearing_document
+      description: SAP clearing document number if line item has been cleared
+      required: false
+
+    - field: created_by
+      description: SAP user ID of the person who created the posting
+      required: false

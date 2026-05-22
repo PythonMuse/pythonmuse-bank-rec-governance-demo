@@ -1,0 +1,47 @@
+workflow_id: bank_rec_jan2026_demo
+workflow_name: Bank Reconciliation with Metadata and Regulation-Aware Review
+workflow_owner: Controller
+prepared_by: PythonMuse Demo
+period:
+  month: 2026-01
+  start_date: 2026-01-01
+  end_date: 2026-01-31
+
+source_systems:
+  bank:
+    source_type: pdf_statement
+    institution: Acme National Bank
+    account: XXXX-XXXX-5678
+    file: data/raw/bank/demo_bank_statement_jan2026.pdf
+  erp:
+    system: SAP S/4HANA
+    report_name: Display Line Items in General Ledger
+    export_format: csv
+    company_code: "1000"
+    gl_account: "100100"
+    gl_account_name: Operating Cash
+    file: data/raw/sap/sap_cash_gl_export_jan2026_raw.csv
+
+skills_used:
+  - pdf-to-markdown
+  - sap-cash-gl-cleaning
+  - bank-reconciliation
+  - regulation-aware-tax-analysis
+  - ai-output-validation
+  - excel-export-standard
+
+control_objectives:
+  - Completeness of bank and G/L source data
+  - Accuracy of cleaned transaction fields
+  - Reconciliation of bank activity to cash G/L
+  - Identification of tax-sensitive cash transactions
+  - Validation of AI-generated outputs before reliance
+
+outputs:
+  excel_workpaper: outputs/excel/bank_reconciliation_workpaper_jan2026.xlsx
+  evidence_summary: outputs/evidence/reconciliation_summary.md
+  tax_flags: outputs/evidence/tax_flags_review.md
+  validation_report: outputs/evidence/validation_report.md
+  workflow_log: outputs/logs/workflow_run_log.json
+
+status: demo

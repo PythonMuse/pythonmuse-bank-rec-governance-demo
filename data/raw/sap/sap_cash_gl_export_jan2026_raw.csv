@@ -1,0 +1,13 @@
+SAP S/4HANA - Display Line Items in General Ledger,,,,,,,,,,,,,,,,,
+Company Code: 1000 - PythonMuse Demo Company,,,,,,,,,,,,,,,,,
+Ledger: 0L | Fiscal Year: 2026 | Period: 01,,,,,,,,,,,,,,,,,
+G/L Account: 100100 - Operating Cash,,,,,,,,,,,,,,,,,
+Exported By: LTOOHEY | Export Date: 02/01/2026 08:42:11,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+Company Code,G/L Account,G/L Account Name,Journal Entry,Journal Entry Item,Posting Date,Document Date,Value Date,Journal Entry Type,Assignment,Reference,Text,Debit Amount,Credit Amount,Amount in Company Code Currency,Currency,Clearing Document,Created By
+1000,100100,Operating Cash,1900001201,001,01.02.2026,01.02.2026,01.02.2026,SA,DEP-0102,BANKDEP-1001,Customer deposit batch,"24,850.00",,"24,850.00",USD,,APUSER01
+1000,100100,Operating Cash,1900001202,001,01.03.2026,01.03.2026,01.03.2026,KZ,ACH-0103,VEND-8842,ACH payment - Office Rent,,"(8,500.00)","-8,500.00",USD,2000011450,APUSER02
+1000,100100,Operating Cash,1900001203,001,01.05.2026,01.05.2026,01.05.2026,SA,BNKFEE-0105,BANKFEE,Bank service charge,,"35.00-","-35.00",USD,,TREAS01
+1000,100100,Operating Cash,1900001204,001,01.07.2026,01.07.2026,01.07.2026,DZ,INT-0107,INTEREST,Bank interest income,"18.42",,"18.42",USD,,TREAS01
+,,,,,,,,,,,,,,,,,
+Subtotal for G/L Account 100100,,,,,,,,,,,,"24,868.42","8,535.00","16,333.42",USD,,
