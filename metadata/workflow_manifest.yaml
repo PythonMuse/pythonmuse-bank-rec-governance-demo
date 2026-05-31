@@ -7,6 +7,15 @@ period:
   start_date: 2026-01-01
   end_date: 2026-01-31
 
+# Authoritative opening and ending balances per the bank statement header
+# and per the prior-period close. The reconciliation, validation, and Excel
+# export all read these values from here — DO NOT hardcode them in scripts.
+balances:
+  bank_opening_balance: 12000.00
+  bank_ending_balance: 49213.42
+  gl_opening_balance: 12000.00
+  currency: USD
+
 source_systems:
   bank:
     source_type: pdf_statement

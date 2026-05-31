@@ -21,6 +21,9 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+# Internal scratch / planning notes — kept locally, not part of the public template
+plan.md
+notes/
 
 # Generated artifacts — produced by scripts/run_demo_workflow.py.
 # This is a public template repo: a fresh clone should run the workflow

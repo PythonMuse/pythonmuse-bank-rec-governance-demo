@@ -1,3 +1,17 @@
+---
+source_id: irs_interest_income
+source_url: https://www.irs.gov/taxtopics/tc403
+publication: IRS Tax Topic 403 — Interest Received
+fetched_on: 2026-01-01
+fetched_by: PythonMuse Demo
+reviewer_initials: TBD
+review_frequency: quarterly
+last_reviewed: 2026-01-01
+next_review_due: 2026-04-01
+status: active
+notes: Synthetic demo cache. Replace with verbatim agency text before relying on this in production.
+---
+
 # IRS Interest Income Rules — Cached Guidance
 *Source: IRS Tax Topic 403 — Interest Received*
 *URL: https://www.irs.gov/taxtopics/tc403*

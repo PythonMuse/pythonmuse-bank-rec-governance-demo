@@ -1,3 +1,17 @@
+---
+source_id: irs_form_8300
+source_url: https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000
+publication: IRS Form 8300 and Instructions
+fetched_on: 2026-01-01
+fetched_by: PythonMuse Demo
+reviewer_initials: TBD
+review_frequency: quarterly
+last_reviewed: 2026-01-01
+next_review_due: 2026-04-01
+status: active
+notes: Synthetic demo cache. Replace with verbatim agency text before relying on this in production.
+---
+
 # IRS Form 8300 Rules — Cached Guidance
 *Source: IRS Form 8300 and Reporting Cash Payments Over $10,000*
 *URL: https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000*

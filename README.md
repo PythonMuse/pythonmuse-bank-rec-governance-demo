@@ -1,5 +1,9 @@
 # PythonMuse Bank Reconciliation Governance Demo
 
+> **About PythonMuse:** an open-source project building practical, governed patterns for using AI in accounting, audit, and finance workflows. Real controls. Real source files. Real evidence trails. No magic-wand demos.
+>
+> **This repo** is one of those patterns — a complete, runnable example of a bank reconciliation workflow where AI orchestrates but humans (and a validation layer) stay in charge.
+
 This repo demonstrates how an accounting team can use AI, Python, metadata, and repeatable SKILLs to support a bank reconciliation workflow.
 
 The example includes:
@@ -17,6 +21,12 @@ The goal is not to let AI "do the bank rec" without review.
 The goal is to show how accountants can give AI a controlled workspace, documented instructions, source files, metadata, validation checks, and a proper audit trail.
 
 In other words: less magic wand, more month-end close binder with a brain.
+
+> **Want to see what the workflow produces without running it?** Browse [`examples/sample_outputs/`](examples/sample_outputs/) — a committed snapshot of a known-good run (Excel workpaper, evidence markdowns, validation report, run log). See [`examples/README.md`](examples/README.md) for the contents map and what each file proves.
+
+> **Want to understand how the metadata layer works and how this pattern scales to a large corporation?** Read [`metadata/README.md`](metadata/README.md) — file-by-file purpose, three concrete scenarios (period rollover, new tax rule, auditor walkthrough), and an enterprise-scaling section on using folder-level metadata for fast cross-corpus AI retrieval.
+
+> **Want to help build this out?** This is a public template and we'd love collaborators — accountants, auditors, tax pros, Python developers, anyone who's tired of "AI demos" that don't survive a controls walkthrough. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for ways to get involved (5 minutes to a few hours), open an [Issue](../../issues) or a [Discussion](../../discussions), or just fork it and let us know what you build.
 
 ---
 

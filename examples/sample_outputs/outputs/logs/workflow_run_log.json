@@ -1,0 +1,80 @@
+[
+  {
+    "run_id": "20260531T204529Z",
+    "step": "load_manifest",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:29.585501+00:00",
+    "notes": "Workflow: Bank Reconciliation with Metadata and Regulation-Aware Review"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "confirm_sources",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:29.592999+00:00",
+    "notes": "bank_pdf_2026_01: FOUND"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "confirm_sources",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:29.593196+00:00",
+    "notes": "sap_cash_gl_2026_01: FOUND"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "pdf_to_markdown",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.049927+00:00",
+    "notes": "Converted to C:\\Users\\sgruz\\OneDrive\\Documents\\repos\\pythonmuse-bank-rec-governance-demo\\data\\markdown\\demo_bank_statement_jan2026.md"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "parse_bank_markdown",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.068762+00:00",
+    "notes": "Output: C:\\Users\\sgruz\\OneDrive\\Documents\\repos\\pythonmuse-bank-rec-governance-demo\\data\\processed\\bank_statement_transactions_clean.csv"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "sap_gl_cleaning",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.113762+00:00",
+    "notes": "Output: C:\\Users\\sgruz\\OneDrive\\Documents\\repos\\pythonmuse-bank-rec-governance-demo\\data\\processed\\sap_cash_gl_jan2026_clean.csv"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "bank_reconciliation",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.199399+00:00",
+    "notes": "Matches and summary written"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "tax_analysis",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.246362+00:00",
+    "notes": "Tax flags written"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "validation",
+    "status": "pass",
+    "timestamp": "2026-05-31T20:45:30.311297+00:00",
+    "notes": "All checks passed"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "excel_export",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.933690+00:00",
+    "notes": "outputs/excel/bank_reconciliation_workpaper_jan2026.xlsx"
+  },
+  {
+    "run_id": "20260531T204529Z",
+    "step": "workflow_complete",
+    "status": "complete",
+    "timestamp": "2026-05-31T20:45:30.933754+00:00",
+    "notes": "All steps passed. Workpaper ready for controller review.",
+    "output_file": "outputs/excel/bank_reconciliation_workpaper_jan2026.xlsx"
+  }
+]

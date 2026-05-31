@@ -1,0 +1,21 @@
+{
+  "period": "2026-01",
+  "currency": "USD",
+  "bank_opening_balance": 12000.0,
+  "bank_ending_balance": 49213.42,
+  "bank_net_activity": 37213.42,
+  "gl_opening_balance": 12000.0,
+  "gl_net_activity": 34283.42,
+  "gl_ending_balance": 46283.42,
+  "deposits_in_transit": 0.0,
+  "outstanding_checks": -3000.0,
+  "bank_only_credits_not_on_books": 0.0,
+  "bank_only_debits_not_on_books": -70.0,
+  "adjusted_bank_balance": 46213.42,
+  "adjusted_book_balance": 46213.42,
+  "difference": 0.0,
+  "matched_count": 6,
+  "unmatched_bank_count": 2,
+  "unmatched_gl_count": 1,
+  "generated_at": "2026-05-31T20:45:30.192268+00:00"
+}

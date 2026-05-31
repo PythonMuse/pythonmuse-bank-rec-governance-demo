@@ -66,11 +66,13 @@ class TestCleanDate:
 
 class TestFindHeaderRow:
     def test_header_found(self):
+        # Header row must contain the anchor column AND at least 2 sibling columns
+        # to distinguish it from report title rows like "Company Code: 1000 - Demo Co".
         lines = [
             "SAP Report Title,,,\n",
-            "Company Code: 1000,,,\n",
-            "Company Code,G/L Account,Journal Entry,Amount\n",
-            "1000,100100,1900001,100.00\n",
+            "Company Code: 1000 - Demo Co,,,\n",
+            "Company Code,Journal Entry,Posting Date,Amount in Company Code Currency\n",
+            "1000,1900001,01.02.2026,100.00\n",
         ]
         assert find_header_row(lines) == 2
 
@@ -79,9 +81,20 @@ class TestFindHeaderRow:
         with pytest.raises(ValueError):
             find_header_row(lines)
 
+    def test_report_title_row_is_not_header(self):
+        # Regression: report title rows that contain 'Company Code' as a substring
+        # must NOT be mistaken for the data header row.
+        lines = [
+            "Company Code: 1000 - PythonMuse Demo Company,,,\n",
+            "Company Code,Journal Entry,Posting Date,Amount in Company Code Currency\n",
+            "1000,1900001,01.02.2026,100.00\n",
+        ]
+        assert find_header_row(lines) == 1
+
 
 class TestIsSubtotalRow:
-    def test_subtotal_row(self):
+    def test_subtotal_row_with_amount(self):
+        # SAP footer subtotal: blank Journal Entry, real amount
         row = {"Journal Entry": "", "Amount in Company Code Currency": "16,333.42"}
         assert is_subtotal_row(row) is True
 
@@ -89,9 +102,22 @@ class TestIsSubtotalRow:
         row = {"Journal Entry": "1900001201", "Amount in Company Code Currency": "24850.00"}
         assert is_subtotal_row(row) is False
 
-    def test_blank_row(self):
+    def test_blank_journal_entry_is_subtotal(self):
+        # Any row with a blank Journal Entry is treated as a non-transaction row
+        # (subtotal, footer, or stray blank) and dropped from cleaned output.
         row = {"Journal Entry": "", "Amount in Company Code Currency": ""}
-        assert is_subtotal_row(row) is False
+        assert is_subtotal_row(row) is True
+
+    def test_nan_journal_entry_is_subtotal(self):
+        # Regression: pandas reads blank cells as NaN; str(NaN) == 'nan'
+        # — must still be recognized as a non-transaction row.
+        row = {"Journal Entry": float("nan"), "Amount in Company Code Currency": "1,000.00"}
+        assert is_subtotal_row(row) is True
+
+    def test_subtotal_label_in_company_code_column(self):
+        # SAP sometimes writes "Subtotal for G/L Account 100100" into the first column
+        row = {"Journal Entry": "", "Company Code": "Subtotal for G/L Account 100100"}
+        assert is_subtotal_row(row) is True
 
 
 class TestCleanIntegration:
@@ -118,11 +144,12 @@ class TestCleanIntegration:
         finally:
             csgl.PROCESSED_DIR = original
 
-        assert len(df) == 4, f"Expected 4 transaction rows, got {len(df)}"
+        assert len(df) == 7, f"Expected 7 transaction rows, got {len(df)}"
         assert "Posting Date" in df.columns
         assert all(df["Posting Date"].str.match(r"\d{4}-\d{2}-\d{2}"))
         assert df["Amount in Company Code Currency"].dtype in (float, "float64")
         debit_sum = df["Debit Amount"].sum()
-        credit_sum = df["Credit Amount"].sum()
+        # Credits are stored as negative (outflows) by the cleaner — use abs()
+        credit_sum = df["Credit Amount"].abs().sum()
         net_sum = df["Amount in Company Code Currency"].sum()
         assert abs((debit_sum - credit_sum) - net_sum) < 0.02

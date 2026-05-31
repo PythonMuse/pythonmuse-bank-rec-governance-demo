@@ -38,6 +38,7 @@ PROCESSED_DIR = os.path.join(PROJECT_DIR, "data", "processed")
 os.makedirs(PROCESSED_DIR, exist_ok=True)
 
 EXPECTED_HEADER_COL = "Company Code"
+EXPECTED_HEADER_SIBLINGS = ["Journal Entry", "Posting Date", "Amount in Company Code Currency"]
 DATE_COLS = ["Posting Date", "Document Date", "Value Date"]
 AMOUNT_COLS = ["Debit Amount", "Credit Amount", "Amount in Company Code Currency"]
 PRESERVE_AS_TEXT = ["Journal Entry", "Journal Entry Item", "Clearing Document"]
@@ -78,16 +79,34 @@ def clean_date(val):
 
 
 def find_header_row(raw_lines):
+    """Find the true header row — one that contains the expected column name AND
+    at least two sibling column headers separated by commas. This rejects report
+    title rows like 'Company Code: 1000 - PythonMuse Demo Company'."""
     for i, line in enumerate(raw_lines):
-        if EXPECTED_HEADER_COL in line:
+        if EXPECTED_HEADER_COL not in line:
+            continue
+        matches = sum(1 for sib in EXPECTED_HEADER_SIBLINGS if sib in line)
+        if matches >= 2:
             return i
-    raise ValueError(f"Could not find header row containing '{EXPECTED_HEADER_COL}'")
+    raise ValueError(
+        f"Could not find header row containing '{EXPECTED_HEADER_COL}' "
+        f"plus expected siblings {EXPECTED_HEADER_SIBLINGS}"
+    )
 
 
 def is_subtotal_row(row):
-    je = str(row.get("Journal Entry", "")).strip()
-    amount_str = str(row.get("Amount in Company Code Currency", "")).strip()
-    return je == "" and amount_str not in ("", "0", "0.0")
+    """Subtotal/footer rows have no Journal Entry value but do carry totals.
+    Also catches rows where the first column accidentally got a label like
+    'Subtotal for G/L Account 100100' (i.e. the report's footer line)."""
+    je_raw = row.get("Journal Entry", "")
+    je = "" if pd.isna(je_raw) else str(je_raw).strip().lower()
+    if je in ("", "nan", "none"):
+        return True
+    cc_raw = row.get("Company Code", "")
+    cc = "" if pd.isna(cc_raw) else str(cc_raw).strip().lower()
+    if "subtotal" in cc or "total" in cc:
+        return True
+    return False
 
 
 def clean(input_path):

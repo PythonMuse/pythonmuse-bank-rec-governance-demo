@@ -1,0 +1,9 @@
+transaction_date,description,amount
+2026-01-02,ACH Deposit -- Customer Deposit Batch Ref BANKDEP-1001,24850.0
+2026-01-03,ACH Payment -- Office Rent Vendor_8842,-8500.0
+2026-01-05,Bank Service Charge,-35.0
+2026-01-07,Interest Earned,18.42
+2026-01-12,Wire Transfer -- Client_D Project Advance,5200.0
+2026-01-15,Cash Deposit -- Counter Deposit Currency Customer ABC,15750.0
+2026-01-22,NSF Returned Item Fee -- Check from Customer_R,-45.0
+2026-01-28,Wire Transfer Fee,-25.0

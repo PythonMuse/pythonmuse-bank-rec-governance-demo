@@ -23,6 +23,7 @@ Requirements:
     pip install -r requirements.txt
 """
 
+import argparse
 import importlib.util
 import json
 import os
@@ -59,7 +60,8 @@ def log(step, status, notes="", **kwargs):
         **kwargs,
     }
     log_entries.append(entry)
-    icon = "OK" if status in ("complete", "pass") else "FAIL" if status == "fail" else "..."
+    icons = {"complete": "OK", "pass": "OK", "fail": "FAIL", "skipped": "SKIP"}
+    icon = icons.get(status, "...")
     print(f"  [{icon}] Step: {step} — {notes}")
 
 
@@ -76,8 +78,16 @@ def load_script(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run the bank reconciliation demo workflow.")
+    parser.add_argument("--force", action="store_true",
+                        help="Re-run every step even if output files already exist.")
+    args = parser.parse_args()
+    force = args.force
+
     print("\n" + "=" * 60)
-    print("  PythonMuse Bank Reconciliation Workflow — January 2026")
+    print("  PythonMuse Bank Reconciliation Workflow \u2014 January 2026")
+    if force:
+        print("  (--force: re-running all steps)")
     print("=" * 60 + "\n")
 
     # Step 1: Load workflow manifest
@@ -112,31 +122,37 @@ def main():
     pdf_script = os.path.join(PROJECT_DIR, "skills", "pdf-to-markdown", "scripts", "convert_pdf_to_markdown.py")
     bank_pdf = os.path.join(PROJECT_DIR, "data", "raw", "bank", "demo_bank_statement_jan2026.pdf")
     md_out = os.path.join(PROJECT_DIR, "data", "markdown", "demo_bank_statement_jan2026.md")
-    if os.path.exists(md_out):
-        log("pdf_to_markdown", "complete", "Markdown already exists — skipping conversion")
+    if os.path.exists(md_out) and not force:
+        log("pdf_to_markdown", "skipped", "Markdown already exists — use --force to regenerate")
     elif os.path.exists(pdf_script) and os.path.exists(bank_pdf):
         mod = load_script(pdf_script)
         mod.convert(bank_pdf)
         log("pdf_to_markdown", "complete", f"Converted to {md_out}")
     else:
-        log("pdf_to_markdown", "complete", "Using pre-existing markdown stub in data/markdown/")
+        log("pdf_to_markdown", "fail", "PDF or converter script missing")
+        write_log()
+        sys.exit(1)
 
     # Step 4: Parse bank markdown into transaction CSV
     print("\nStep 4: Parse bank markdown into transaction CSV")
     bank_clean = os.path.join(PROJECT_DIR, "data", "processed", "bank_statement_transactions_clean.csv")
-    if not os.path.exists(bank_clean):
+    if os.path.exists(bank_clean) and not force:
+        log("parse_bank_markdown", "skipped", f"Already exists: {bank_clean}")
+    else:
         _parse_bank_markdown(md_out, bank_clean)
-    log("parse_bank_markdown", "complete", f"Output: {bank_clean}")
+        log("parse_bank_markdown", "complete", f"Output: {bank_clean}")
 
     # Step 5: Clean SAP G/L export
     print("\nStep 5: Clean SAP G/L export")
     sap_raw = os.path.join(PROJECT_DIR, "data", "raw", "sap", "sap_cash_gl_export_jan2026_raw.csv")
     clean_script = os.path.join(PROJECT_DIR, "skills", "sap-cash-gl-cleaning", "scripts", "clean_sap_cash_gl.py")
     gl_clean = os.path.join(PROJECT_DIR, "data", "processed", "sap_cash_gl_jan2026_clean.csv")
-    if not os.path.exists(gl_clean):
+    if os.path.exists(gl_clean) and not force:
+        log("sap_gl_cleaning", "skipped", f"Already exists: {gl_clean}")
+    else:
         mod = load_script(clean_script)
         mod.clean(sap_raw)
-    log("sap_gl_cleaning", "complete", f"Output: {gl_clean}")
+        log("sap_gl_cleaning", "complete", f"Output: {gl_clean}")
 
     # Step 6: Reconcile bank to G/L
     print("\nStep 6: Reconcile bank to G/L")
@@ -187,56 +203,86 @@ def main():
 
 
 def _parse_bank_markdown(md_path, out_path):
-    """Parse bank statement markdown transaction table into a clean CSV."""
+    """Parse bank statement markdown into a clean transaction CSV.
+
+    Handles two formats:
+      (a) Proper 4-column markdown table | Date | Description | Amount | Balance |
+      (b) Single-cell row produced by pdfplumber when columns weren't detected,
+          e.g. "| 01/02 ACH Deposit ... $24,850.00 $36,850.00 |"
+    """
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     if not os.path.exists(md_path):
         raise FileNotFoundError(f"Markdown file not found: {md_path}")
 
+    # Pattern: date (MM/DD), description (anything), amount (signed currency),
+    # balance (signed currency). The amount may be in parens for negatives.
+    # Opening/closing balance rows omit the amount and are skipped.
+    money = r"\(?-?\$?[\d,]+\.\d{2}\)?"
+    txn_re = re.compile(
+        rf"^(?P<date>\d{{1,2}}/\d{{1,2}})\s+(?P<desc>.+?)\s+(?P<amt>{money})\s+(?P<bal>{money})\s*$"
+    )
+
     rows = []
     with open(md_path, "r", encoding="utf-8") as f:
-        in_table = False
-        header_passed = False
-        for line in f:
-            line = line.strip()
+        for raw in f:
+            line = raw.strip()
             if not line.startswith("|"):
-                in_table = False
-                header_passed = False
                 continue
             cells = [c.strip() for c in line.strip("|").split("|")]
-            if not in_table:
-                in_table = True
-                header_passed = False
-                continue
             if all(set(c) <= set("-: ") for c in cells):
-                header_passed = True
-                continue
-            if not header_passed:
-                continue
-            if len(cells) < 3:
-                continue
-            date_str, desc, amt_str = cells[0], cells[1], cells[2]
-            if not date_str or not desc or "balance" in desc.lower():
-                continue
-            amt_str = amt_str.replace(",", "").replace("$", "").strip()
-            negative = False
-            if amt_str.startswith("(") and amt_str.endswith(")"):
-                negative = True
-                amt_str = amt_str[1:-1]
-            try:
-                amount = float(amt_str) * (-1 if negative else 1)
-            except ValueError:
-                continue
-            date_parsed = _parse_date(date_str)
-            if date_parsed:
-                rows.append({"transaction_date": date_parsed, "description": desc, "amount": amount})
+                continue  # separator row
+            # Either format (a) with 4 cells or format (b) with 1 cell. Coerce to text.
+            if len(cells) == 4:
+                date_str, desc, amt_str, _bal = cells
+                if not date_str or "balance" in desc.lower():
+                    continue
+                amount = _parse_money(amt_str)
+                if amount is None:
+                    continue
+                date_parsed = _parse_date(date_str)
+                if date_parsed:
+                    rows.append({"transaction_date": date_parsed, "description": desc, "amount": amount})
+            else:
+                text = " ".join(cells)
+                m = txn_re.match(text)
+                if not m:
+                    continue
+                desc = m.group("desc").strip()
+                if "balance" in desc.lower():
+                    continue
+                amount = _parse_money(m.group("amt"))
+                if amount is None:
+                    continue
+                date_parsed = _parse_date(m.group("date"))
+                if date_parsed:
+                    rows.append({"transaction_date": date_parsed, "description": desc, "amount": amount})
 
     df = pd.DataFrame(rows)
     df.to_csv(out_path, index=False)
-    print(f"  [OK] Parsed {len(df)} bank transactions → {out_path}")
+    print(f"  [OK] Parsed {len(df)} bank transactions -> {out_path}")
+
+
+def _parse_money(s):
+    s = str(s).strip().replace("$", "").replace(",", "")
+    if not s:
+        return None
+    negative = False
+    if s.startswith("(") and s.endswith(")"):
+        negative = True
+        s = s[1:-1]
+    if s.startswith("-"):
+        negative = True
+        s = s[1:]
+    try:
+        v = float(s)
+        return -v if negative else v
+    except ValueError:
+        return None
 
 
 def _parse_date(s):
     from datetime import datetime
+    s = str(s).strip()
     for fmt in ("%m/%d", "%m/%d/%Y", "%Y-%m-%d"):
         try:
             dt = datetime.strptime(s, fmt)
