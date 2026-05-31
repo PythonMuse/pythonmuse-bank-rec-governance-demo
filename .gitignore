@@ -1,44 +1,34 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
-*.egg
 *.egg-info/
-dist/
-build/
-.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
 venv/
 env/
-.env
 
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb
-
-# OS
+# OS / editor
 .DS_Store
 Thumbs.db
-
-# IDE
-.vscode/
+.vscode/settings.json
 .idea/
-*.swp
-*.swo
 
-# Outputs — keep structure, exclude generated files
-outputs/excel/*.xlsx
-outputs/logs/*.json
-outputs/evidence/*.md
+# Local working files (not committed)
+*.log
+*.tmp
+*.bak
 
-# Processed data — exclude generated files, keep .gitkeep
-data/processed/*.csv
-data/processed/*.md
-
-# Planning files
-plan.md
-
-# Keep .gitkeep files
+# Generated artifacts — produced by scripts/run_demo_workflow.py.
+# This is a public template repo: a fresh clone should run the workflow
+# end-to-end and produce these files locally for the live demo.
+# Folder structure is preserved via .gitkeep files.
+outputs/excel/*
+outputs/evidence/*
+outputs/logs/*
+data/processed/*
+data/markdown/*
 !**/.gitkeep
