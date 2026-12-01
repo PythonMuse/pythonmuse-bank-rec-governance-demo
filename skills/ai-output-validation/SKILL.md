@@ -55,7 +55,7 @@ If any check fails, do not proceed to Excel export.
 | VAL-07 | No negative signs lost (sample check: known negative entries remain negative) | 0 sign errors |
 | VAL-08 | No subtotal rows included in transaction files (journal_entry is not blank on all rows) | 0 rows |
 | VAL-09 | All tax flags reference a valid source_guidance ID from regulation_sources.yaml | 0 orphan flags |
-| VAL-10 | Reconciliation formula balances: Bank Ending = G/L Ending + DIT - Outstanding Checks | $0.01 |
+| VAL-10 | Reconciliation balances: Adjusted bank (Bank Ending + DIT - Outstanding Checks) == Adjusted books (G/L Ending ± bank-only items) | $0.01 |
 
 ---
 

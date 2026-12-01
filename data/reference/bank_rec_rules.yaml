@@ -51,9 +51,13 @@ bank_rec_rules:
 
   outstanding_items:
     deposits_in_transit:
-      description: Bank credits not yet in G/L (timing difference — bank recorded, SAP not yet posted)
-      treatment: Add to G/L balance in reconciliation to explain difference
+      description: >
+        Deposits recorded in the G/L (debits to cash) that the bank has not yet
+        credited (timing difference — SAP posted, bank not yet recorded)
+      treatment: Add to bank balance in reconciliation to arrive at adjusted bank balance
 
     outstanding_checks:
-      description: G/L debits (payments) not yet cleared at bank (check issued but not yet presented)
-      treatment: Subtract from bank balance in reconciliation to explain difference
+      description: >
+        Payments recorded in the G/L (credits to cash) that have not yet cleared
+        the bank (check issued but not yet presented)
+      treatment: Subtract from bank balance in reconciliation to arrive at adjusted bank balance

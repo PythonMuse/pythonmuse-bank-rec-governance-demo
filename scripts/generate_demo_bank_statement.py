@@ -15,18 +15,16 @@ when compared against data/raw/sap/sap_cash_gl_export_jan2026_raw.csv:
   Bank-only (need adjusting JE): -45 NSF returned item fee, -25 wire transfer fee.
   G/L-only (outstanding check): -3,000 Check #4501 (in books, not yet cleared bank).
 
-  Bank ending:        49,213.42
-  + DIT:                   0.00
-  - Outstanding checks: (3,000.00)
-  - Bank fees not on books: (70.00)
-  Adjusted bank:      46,143.42
+  Bank ending:               49,213.42
+  + Deposits in transit:          0.00
+  - Outstanding checks:      (3,000.00)
+  Adjusted bank:             46,213.42
 
-  G/L ending:         46,283.42
-  - Bank fees not on books: (70.00) [adjusting entry needed]
-  Adjusted books:     46,213.42
+  G/L ending:                46,283.42
+  - Bank fees not on books:     (70.00)  [adjusting entry needed]
+  Adjusted books:            46,213.42
 
-  Note: Adjusted bank includes the outstanding-check effect (49,213.42 - 3,000 = 46,213.42)
-  which equals adjusted books (46,283.42 - 70.00 = 46,213.42). Difference: 0.00.
+  Difference:                     0.00
 
 Usage:
     python scripts/generate_demo_bank_statement.py

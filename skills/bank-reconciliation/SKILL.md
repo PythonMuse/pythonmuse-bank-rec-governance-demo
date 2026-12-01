@@ -64,7 +64,7 @@ Use this skill after both clean files are confirmed:
    python skills/bank-reconciliation/scripts/reconcile_bank_to_gl.py
    ```
 9. Review the reconciliation summary for balance tie-out.
-10. Confirm: Bank Ending Balance = G/L Ending Balance + Deposits in Transit - Outstanding Checks ± Other Differences.
+10. Confirm: Adjusted Bank Balance = Adjusted Book Balance (formula below). Difference must be 0.00.
 
 ---
 
@@ -72,9 +72,15 @@ Use this skill after both clean files are confirmed:
 
 ```
 Bank Ending Balance
-  + Outstanding Checks (payments in G/L not yet cleared at bank)
-  - Deposits in Transit (deposits at bank not yet posted to G/L)
-= G/L Ending Balance  ← must agree
+  + Deposits in Transit (deposits in G/L not yet credited by bank)
+  - Outstanding Checks (payments in G/L not yet cleared at bank)
+= Adjusted Bank Balance
+
+G/L Ending Balance
+  ± Bank-only items not yet on books (bank fees, NSF items, interest, posting errors)
+= Adjusted Book Balance
+
+Adjusted Bank Balance - Adjusted Book Balance = 0.00  ← must agree
 ```
 
 ---
